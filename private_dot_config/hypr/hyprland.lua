@@ -8,6 +8,7 @@ hl.monitor {
     mode     = "2560x1600@240",
     position = "0x0",
     scale    = 1.6,
+    vrr      = true,
 }
 
 hl.monitor {
@@ -15,6 +16,7 @@ hl.monitor {
     mode = "2560x1440@240",
     position = "auto-center-left",
     scale = 1,
+    vrr = true,
 }
 
 ---------------------
