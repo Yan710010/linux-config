@@ -16,11 +16,6 @@ hl.env("TERMINAL", Terminal)
 
 hl.on("hyprland.start", function()
     hl.exec_cmd('dbus-update-activation-environment --systemd --all')
-    hl.exec_cmd("systemctl --user start hyprland-session-custom.target")
     -- 初始化 nvidia-modeset
     hl.exec_cmd("nvidia-modprobe --modeset")
-end)
-
-hl.on("hyprland.shutdown", function()
-    os.execute("systemctl --user stop hyprland-session-custom.target && sleep 0.1")
 end)
