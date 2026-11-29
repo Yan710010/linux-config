@@ -10,7 +10,7 @@
 - [fish](./private_dot_config/private_fish/)
 - [starship](./private_dot_config/starship.toml) 终端提示符
 - [waybar](./private_dot_config/waybar/)
-- [wofi](./private_dot_config/wofi/)
+- [rofi](./private_dot_config/rofi/)
 - [yazi](./private_dot_config/yazi/) TUI文件管理器
 - [zellij](./private_dot_config/zellij/)
 - [swaync](./private_dot_config/swaync/) 消息提醒
