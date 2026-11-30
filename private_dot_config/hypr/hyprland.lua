@@ -12,11 +12,16 @@ hl.monitor {
 }
 
 hl.monitor {
-    output = "DP-1",
+    output = "desc: Xiaomi Corporation Mi Monitor",
     mode = "2560x1440@240",
     position = "auto-center-left",
     scale = 1,
     vrr = true,
+}
+
+hl.monitor {
+    output = "",
+    mirror = "eDP-1",
 }
 
 ---------------------
