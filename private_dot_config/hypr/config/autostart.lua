@@ -16,7 +16,4 @@ hl.on("hyprland.start", function()
 
     -- 常驻悬浮终端
     hl.exec_cmd(Terminal, { workspace = "special:arcaea silent" })
-
-    -- pi.!
-    hl.exec_cmd("pi-web")
 end)
