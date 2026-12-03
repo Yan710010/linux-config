@@ -15,6 +15,7 @@
         "clock"
     ],
     "modules-right": [
+        "custom/updates",
         // "idle_inhibitor",
         "pulseaudio",
         // "network",
@@ -231,5 +232,13 @@
         "on-click": "swaync-client -t -sw",
         "on-click-right": "swaync-client -d -sw",
         "escape": true
+    },
+    "custom/updates": {
+        "tooltip": true,
+        "return-type": "json",
+        "exec-if": "which waybar-custom-showupdates",
+        "exec": "waybar-custom-showupdates",
+        "max-length": 27,
+        "interval": 600,
     },
 }

@@ -1,0 +1,145 @@
+#!/usr/bin/python
+# waybar custom module: 系统更新提示
+# 输出一行 JSON: {"text":..,"alt":..,"tooltip":..}
+#
+# 数据来源:
+#   checkupdates   -> 官方仓库更新(同步临时数据库, 拿得到真实数量)
+#   paru -Qua      -> AUR 更新
+# 两者只是查询手段不同, 统计上不区分。
+
+import json
+import re
+import subprocess
+import sys
+
+# ------------------------------------------------------------------ 文案表
+# 四种状态: none 无更新 / updates 有更新 / important 命中的重要包 / error 检查失败.
+# 可用占位: {count} 待更新数量, {important} 命中的重要包名(只在 important 状态有值).
+
+TITLE = {
+    "none": "♢",
+    "updates": "✦ {count}",
+    "important": "{important} ✦ {count}",
+    "error": "✕",
+}
+
+# tooltip 里的通用信息, 可用 {count}.
+MESSAGE = {
+    "none": "没有待更新的软件包",
+    "updates": "",
+    "important": "",
+    "error": "",
+}
+
+# 重要包: key 是包名, 顺序就是优先级(靠前优先).
+# 值 = 命中时追加到 tooltip 的说明.
+IMPORTANT_MESSAGE = {
+    "linux": "内核更新了喵",
+    "nvidia-utils": "独显驱动更新了喵",
+    "hyprland": "海珀蓝——",
+    "neovim-git": "最新最热nvim",
+    "kitty": "猫。",
+}
+
+PKG_LINE = re.compile(r"(\S+)\s+(\S+)\s+->\s+(\S+)")
+
+
+def run(cmd):
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
+
+
+def parse(text):
+    """'pkg old -> new' 每行 -> [(pkg, old, new)]"""
+    out = []
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        m = PKG_LINE.search(line)
+        if m:
+            out.append(m.groups())
+        else:
+            # 实在解析不了也别丢, 至少把包名算进去
+            out.append((line.split()[0], "", ""))
+    return out
+
+
+def collect():
+    """返回 (updates: dict[pkg] = (old, new), errors: list[str])"""
+    updates = {}
+    errors = []
+
+    checks = (
+        (["/usr/bin/checkupdates"], {0}, {2}),
+        (["/usr/bin/paru", "-Qua"], {0}, {1}),
+    )
+    for cmd, ok_codes, empty_codes in checks:
+        name = cmd[0].rsplit("/", 1)[-1] + " " + " ".join(cmd[1:])
+        try:
+            r = run(cmd)
+        except (OSError, subprocess.SubprocessError) as e:
+            errors.append(f"{name.strip()}: {e}")
+            continue
+        if r.returncode in ok_codes:
+            for pkg, old, new in parse(r.stdout):
+                updates[pkg] = (old, new)
+        elif r.returncode in empty_codes and not r.stdout.strip():
+            pass  # 正常的"没有更新"
+        else:
+            msg = r.stderr.strip() or r.stdout.strip() or "unknown error"
+            errors.append(f"{name.strip()}: {msg.splitlines()[-1]}")
+
+    return updates, errors
+
+
+def fmt(template, **fields):
+    """文案里写错占位符也不至于把整个模块搞崩."""
+    try:
+        return template.format(**fields)
+    except (KeyError, IndexError, ValueError):
+        return template
+
+
+def render(updates, errors):
+    count = len(updates)
+    important = [p for p in IMPORTANT_MESSAGE if p in updates]
+
+    if errors and count == 0:
+        state = "error"
+    elif count == 0:
+        state = "none"
+    elif important:
+        state = "important"
+    else:
+        state = "updates"
+
+    fields = {"count": count, "important": important[0] if important else ""}
+    title = TITLE.get(state)
+    message = MESSAGE.get(state)
+
+    tooltip = []
+    if state == "important":
+        for pkg in important:
+            old, new = updates[pkg]
+            tooltip.append(f"{pkg} {old} → {new}".strip())
+            tooltip.append(IMPORTANT_MESSAGE.get(pkg, ""))
+    tooltip.append(fmt(message, **fields))
+    if count:
+        tooltip.append(f"共 {count} 个包待更新")
+    tooltip += errors
+
+    return {
+        "text": fmt(title, **fields),
+        "alt": state,
+        "tooltip": "\r".join(x for x in tooltip if x),
+    }
+
+
+def main():
+    updates, errors = collect()
+    print(json.dumps(render(updates, errors), ensure_ascii=False))
+    # 原始列表只给调试用, 走 stderr, 不影响 waybar
+    for pkg, (old, new) in sorted(updates.items()):
+        print(f"{pkg} {old} -> {new}", file=sys.stderr)
+
+
+main()

@@ -137,3 +137,9 @@ menu, menuitem {
     color: gray;
 }
 
+#custom-updates {
+    background: linear-gradient(to bottom left, #d0a0c0, #EFB3E0);
+    color: black;
+    padding-left: 5px;
+    padding-right: 5px;
+}
