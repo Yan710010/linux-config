@@ -135,6 +135,8 @@ def render(updates, errors):
 
 
 def main():
+    print(json.dumps({"text": "%", "tooltip": "加载中"}, ensure_ascii=False))
+    sys.stdout.flush()
     updates, errors = collect()
     print(json.dumps(render(updates, errors), ensure_ascii=False))
     # 原始列表只给调试用, 走 stderr, 不影响 waybar

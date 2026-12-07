@@ -142,9 +142,9 @@
         "tooltip": true,
         "return-type": "json",
         "exec-if": "which waybar-custom-showupdates",
-        "format-alt": "-",
+        "format-alt": "+",
         "exec": "waybar-custom-showupdates",
         "max-length": 27,
-        "interval": 600,
+        "restart-interval": 600,
     },
 }
