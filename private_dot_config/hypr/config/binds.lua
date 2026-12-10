@@ -1,5 +1,5 @@
 -- 常用程序
-local fileManager = "dolphin"
+local fileManager = "luciole"
 local webBroser = "zen-browser"
 local mailManager = "thunderbird"
 
