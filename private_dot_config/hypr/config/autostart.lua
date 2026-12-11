@@ -16,4 +16,7 @@ hl.on("hyprland.start", function()
 
     -- 常驻悬浮终端
     hl.exec_cmd(Terminal, { workspace = "special:arcaea silent" })
+
+    -- 光标控制
+    hl.exec_cmd("hyprhopd")
 end)

@@ -56,3 +56,9 @@ hl.define_submap("workspace", function()
     hl.bind("Q", hl.dsp.focus { workspace = "e-1" }, ignore_mods)
     hl.bind("E", hl.dsp.focus { workspace = "e+1" }, ignore_mods)
 end)
+
+-- hyprhopd 启动键注册
+hl.bind("SUPER +  K", hl.dsp.global("hyprhopd:normal"))
+hl.bind("SUPER + SHIFT + K", hl.dsp.global("hyprhopd:bisect"))
+hl.bind("SUPER + ALT + K", hl.dsp.global("hyprhopd:window"))
+
