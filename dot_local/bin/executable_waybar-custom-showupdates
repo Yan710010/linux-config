@@ -37,7 +37,6 @@ IMPORTANT_MESSAGE = {
     "linux": "内核更新了喵",
     "nvidia-utils": "独显驱动更新了喵",
     "hyprland": "海珀蓝——",
-    "neovim-git": "最新最热nvim",
     "kitty": "猫。",
 }
 
